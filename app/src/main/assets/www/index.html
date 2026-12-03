@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101418">
+  <title>Chess960 · Stockfish</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-mark">960</div>
+      <div class="brand-text"><span>FISCHER RANDOM</span><strong>CHESS960</strong></div>
+      <div class="engine-badge"><i></i> STOCKFISH</div>
+    </header>
+
+    <section class="game-heading">
+      <div>
+        <div class="eyebrow">НОВАЯ ПАРТИЯ</div>
+        <h1>Твой ход.</h1>
+        <div id="status" class="status">Инициализация движка…</div>
+      </div>
+      <div class="position-chip"><span>ПОЗИЦИЯ</span><b id="position-id">— / 960</b></div>
+    </section>
+
+    <section class="difficulty-card">
+      <div class="difficulty-top">
+        <div><span class="eyebrow">СИЛА СОПЕРНИКА</span><div class="difficulty-label">Целевой рейтинг</div></div>
+        <div class="elo-value"><b id="elo-value">1800</b><span> ELO</span></div>
+      </div>
+      <input id="elo-slider" type="range" min="1350" max="2850" step="10" value="1800" disabled>
+      <div class="range-labels"><span id="elo-min">1350</span><span id="elo-max">2850</span></div>
+    </section>
+
+    <section class="board-area">
+      <div class="board-meta"><span class="side-indicator"><i class="white-dot"></i> ТЫ · БЕЛЫЕ</span><span id="turn-indicator">ТВОЙ ХОД</span></div>
+      <div id="board" class="board" aria-label="Шахматная доска"></div>
+      <div class="board-legend"><span>Chess960 · случайная начальная расстановка</span><span id="move-number">Ход 1</span></div>
+    </section>
+
+    <section class="action-area">
+      <div class="castle-row" id="castle-row"></div>
+      <div class="actions">
+        <button id="new-game" class="button primary">Новая партия <span>↻</span></button>
+        <button id="undo" class="button secondary" disabled>Отменить ход <span>↶</span></button>
+      </div>
+      <div id="last-move" class="last-move">Сделай первый ход белыми.</div>
+    </section>
+
+    <footer><span>OFFLINE AFTER FIRST DOWNLOAD</span><button id="about-button" class="text-button">О приложении</button></footer>
+  </main>
+
+  <div id="promotion-dialog" class="overlay hidden">
+    <div class="dialog">
+      <div class="dialog-title">Превращение пешки</div>
+      <div class="promotion-options" id="promotion-options"></div>
+      <button id="promotion-cancel" class="text-button">Отмена</button>
+    </div>
+  </div>
+
+  <div id="about-dialog" class="overlay hidden">
+    <div class="dialog about-dialog">
+      <div class="dialog-title">Chess960 · Stockfish</div>
+      <p>Шахматы Фишера с локальным движком Stockfish 19 Lite. Движок работает на устройстве и не отправляет партии на сервер.</p>
+      <p>При первом запуске скачиваются файлы движка. После этого приложение может работать без интернета.</p>
+      <p>Ползунок задаёт целевой Elo Stockfish. Реальная сила зависит от устройства и времени расчёта.</p>
+      <p class="license-note">Stockfish распространяется по GNU GPL v3. Подробности и исходный код доступны в составе проекта.</p>
+      <button id="about-close" class="button primary">Понятно</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
