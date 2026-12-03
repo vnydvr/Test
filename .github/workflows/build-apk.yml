@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches: [ main, master ]
 
 permissions:
   contents: read
@@ -11,7 +11,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,13 +28,18 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
 
       - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Bundle Stockfish for offline play
         run: |
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
+          npm pack stockfish@19.0.1 --pack-destination /tmp
+          mkdir -p app/src/main/assets/engine
+          tar -xzf /tmp/stockfish-19.0.1.tgz -C /tmp package/bin/stockfish-19-lite-single.js package/bin/stockfish-19-lite-single.wasm
+          cp /tmp/package/bin/stockfish-19-lite-single.js app/src/main/assets/engine/
+          cp /tmp/package/bin/stockfish-19-lite-single.wasm app/src/main/assets/engine/
+          sha256sum app/src/main/assets/engine/*
 
       - name: Build debug APK
         run: gradle assembleDebug

@@ -90,17 +90,17 @@ public final class MainActivity extends Activity {
         loading = true;
         retry.setVisibility(View.GONE);
         progress.setVisibility(View.VISIBLE);
-        status.setText("Загружаем Stockfish 19 Lite…\nПри первом запуске нужен интернет.");
+        status.setText("Устанавливаем встроенный Stockfish 19 Lite…\nИнтернет не требуется.");
 
         executor.execute(() -> {
             try {
-                EngineAssets.ensureDownloaded(this, (fileName, downloaded, total) -> runOnUiThread(() -> {
+                EngineAssets.ensureInstalled(this, (fileName, downloaded, total) -> runOnUiThread(() -> {
                     if (status != null) {
                         String size = total > 0
                                 ? String.format(java.util.Locale.US, "%.1f / %.1f МБ",
                                     downloaded / 1048576.0, total / 1048576.0)
                                 : String.format(java.util.Locale.US, "%.1f МБ", downloaded / 1048576.0);
-                        status.setText("Загружаем Stockfish…\n" + fileName + " · " + size);
+                        status.setText("Подготавливаем Stockfish офлайн…\n" + fileName + " · " + size);
                     }
                 }));
 
@@ -113,7 +113,7 @@ public final class MainActivity extends Activity {
                     loading = false;
                     progress.setVisibility(View.GONE);
                     retry.setVisibility(View.VISIBLE);
-                    status.setText("Не удалось подготовить Stockfish.\nПроверь интернет и нажми «Повторить загрузку».\n\n" + safeMessage(e));
+                    status.setText("Не удалось подготовить встроенный Stockfish.\nПопробуй повторить запуск.\n\n" + safeMessage(e));
                 });
             }
         });
