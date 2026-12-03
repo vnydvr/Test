@@ -37,13 +37,60 @@ jobs:
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
 
-      - name: Download and bundle Stockfish
+      - name: Download Stockfish
         run: |
           npm pack stockfish@19.0.1 --pack-destination /tmp
 
           mkdir -p app/src/main/assets/engine
 
+          tar -tzf /tmp/stockfish-19.0.1.tgz | grep 'stockfish-19-lite-single'
+
           tar -xzf /tmp/stockfish-19.0.1.tgz \
             -C /tmp \
             package/bin/stockfish-19-lite-single.js \
-            package/bin/stockfish-19-lite
+            package/bin/stockfish-19-lite-single.wasm
+
+          cp /tmp/package/bin/stockfish-19-lite-single.js \
+            app/src/main/assets/engine/
+
+          cp /tmp/package/bin/stockfish-19-lite-single.wasm \
+            app/src/main/assets/engine/
+
+      - name: Update engine checksums
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import pathlib
+          import re
+
+          base = pathlib.Path("app/src/main/assets/engine")
+          java = pathlib.Path("app/src/main/java/com/ivan/chess960/EngineAssets.java")
+          source = java.read_text()
+
+          for name, constant in [
+              ("stockfish-19-lite-single.js", "JS_SHA256"),
+              ("stockfish-19-lite-single.wasm", "WASM_SHA256"),
+          ]:
+              digest = hashlib.sha256((base / name).read_bytes()).hexdigest()
+              source, count = re.subn(
+                  rf'({constant}\s*=\s*")[^"]+(")',
+                  rf'\g<1>{digest}\g<2>',
+                  source
+              )
+              if count != 1:
+                  raise RuntimeError(f"Cannot update {constant}")
+
+          java.write_text(source)
+          print("Checksums updated")
+          PY
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess960-stockfish-offline
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
